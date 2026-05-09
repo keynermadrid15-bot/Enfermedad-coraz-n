@@ -1,0 +1,279 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Prediction - ML</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-primary: #0a0a0f; --bg-card: #12121a; --bg-input: #1a1a24; --text-primary: #e8e8ec; --text-muted: #8888a0; --accent: #00e5ff; --accent-glow: rgba(0, 229, 255, 0.15); --border: #2a2a3a; --success: #00e676; --danger: #ff5252; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            background: var(--bg-primary); 
+            background-image: linear-gradient(rgba(10, 10, 15, 0.85), rgba(10, 10, 15, 0.85)), url('https://media.istockphoto.com/id/601909428/photo/blue-wave-modern-background.jpg?s=170667a&w=0&k=20&c=Ouws_ByS6eTouYEfiob0s9UnLsImS9zr29osE4Lsnfk=');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-primary); font-family: 'Inter', sans-serif; min-height: 100vh; padding: 40px 20px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { text-align: center; font-weight: 400; font-size: 2rem; margin-bottom: 6px; }
+        .subtitle { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 32px; text-transform: uppercase; letter-spacing: 0.15em; }
+        .tabs { display: flex; justify-content: center; gap: 12px; margin-bottom: 32px; }
+        .tab { padding: 14px 28px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); font-size: 0.9rem; font-weight: 500; text-decoration: none; transition: all 0.25s ease; }
+        .tab:hover { border-color: var(--accent); color: var(--text-primary); }
+        .tab.active { background: var(--accent); border-color: var(--accent); color: #0a0a0f; font-weight: 600; }
+        .card { display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
+        .card.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+        .card-header h3 { font-weight: 500; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+        .card-header h3::before { content: '◆'; color: var(--accent); font-size: 0.7rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+        .form-group { margin-bottom: 0; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        label { display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+        input, select { width: 100%; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.85rem; font-family: inherit; transition: all 0.2s ease; }
+        input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+        input::placeholder { color: var(--text-muted); opacity: 0.4; }
+        .form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 12 12'%3E%3Cpath fill='%238888a0' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+        .btn-custom { width: 100%; padding: 14px 24px; background: linear-gradient(135deg, var(--accent), #00b8d4); border: none; border-radius: 10px; color: #0a0a0f; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.25s ease; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 20px; }
+        .btn-custom:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 229, 255, 0.35); }
+        .button-row { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-clear { flex: 0.4; padding: 14px 20px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; cursor: pointer; text-decoration: none; text-align: center; transition: all 0.25s ease; text-transform: uppercase; }
+        .btn-clear:hover { border-color: var(--danger); color: var(--danger); }
+        .alert { margin-top: 20px; padding: 14px 16px; border-radius: 10px; text-align: center; font-size: 0.85rem; }
+        .alert-danger { background: rgba(255, 82, 82, 0.08); border: 1px solid rgba(255, 82, 82, 0.3); color: var(--danger); }
+        .alert-info { background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25); color: var(--accent); }
+        .result-positive { color: var(--danger); font-weight: 600; }
+        .result-negative { color: var(--success); font-weight: 600; }
+        .result-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+        .result-section h5 { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; }
+        pre { background: var(--bg-input); padding: 12px; border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 0.75rem; color: var(--text-muted); border: 1px solid var(--border); margin: 0; }
+        .error-msg { color: var(--danger); }
+        .hint-text { background: var(--bg-input); padding: 12px; border-radius: 8px; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 16px; border: 1px solid var(--border); }
+        .format-alert { color: var(--danger); font-weight: 700; font-size: 0.8rem; display: block; margin-bottom: 6px; }
+        .format-label { color: var(--accent); font-weight: 600; }
+        .format-note { color: var(--text-muted); font-size: 0.65rem; font-style: italic; display: block; margin-top: 4px; }
+        .result-box { margin-top: 20px; padding: 24px; border-radius: 12px; text-align: center; border: 2px solid var(--border); }
+        .result-box.positive { background: rgba(255, 82, 82, 0.1); border-color: var(--danger); }
+        .result-box.negative { background: rgba(0, 230, 118, 0.1); border-color: var(--success); }
+        .result-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+        .result-value { font-size: 1.4rem; font-weight: 700; }
+        .result-value.positive { color: var(--danger); }
+        .result-value.negative { color: var(--success); }
+        .result-prob { font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; }
+        .result-model { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; opacity: 0.7; }
+        @media (max-width: 768px) { body { padding: 24px 12px; } h1 { font-size: 1.5rem; } .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Heart Disease Prediction</h1>
+    <p class="subtitle">Machine Learning System</p>
+    <div class="tabs">
+        <a href="/?tab=individual" class="tab {% if tab != 'lotes' %}active{% endif %}">Predicción Individual</a>
+        <a href="/?tab=lotes" class="tab {% if tab == 'lotes' %}active{% endif %}">Predicción por Lotes</a>
+    </div>
+    <div class="card {% if tab != 'lotes' %}active{% endif %}">
+        <div class="card-header"><h3>Predicción Individual</h3></div>
+        <form action="/predict" method="post">
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label>Modelo</label>
+                    <select name="modelo" class="form-select">
+                        <option value="logreg" {% if modelo=='logreg' %}selected{% endif %}>Regresión Logística</option>
+                        <option value="mlp" {% if modelo=='mlp' %}selected{% endif %}>Red Neuronal (MLP)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Edad</label><input type="number" name="age" placeholder="ej: 55" value="{{ age|default('') }}" step="any" required></div>
+                <div class="form-group"><label>Sexo</label>
+                    <select name="sex" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="0" {% if sex=='0' %}selected{% endif %}>0 - Femenino</option>
+                        <option value="1" {% if sex=='1' %}selected{% endif %}>1 - Masculino</option>
+                    </select></div>
+                <div class="form-group"><label>Tipo dolor torácico</label>
+                    <select name="cp" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="1" {% if cp=='1' %}selected{% endif %}>1 - Angina típica</option>
+                        <option value="2" {% if cp=='2' %}selected{% endif %}>2 - Angina atípica</option>
+                        <option value="3" {% if cp=='3' %}selected{% endif %}>3 - Dolor no anginoso</option>
+                        <option value="4" {% if cp=='4' %}selected{% endif %}>4 - Asintomático</option>
+                    </select></div>
+                <div class="form-group"><label>Presión arterial</label><input type="number" name="trestbps" placeholder="ej: 130" value="{{ trestbps|default('') }}" step="1" required></div>
+                <div class="form-group"><label>Colesterol</label><input type="number" name="chol" placeholder="ej: 200" value="{{ chol|default('') }}" step="1" required></div>
+                <div class="form-group"><label>Glucosa en ayunas > 120 mg/dl</label>
+                    <select name="fbs" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="0" {% if fbs=='0' %}selected{% endif %}>0 - No</option>
+                        <option value="1" {% if fbs=='1' %}selected{% endif %}>1 - Sí</option>
+                    </select></div>
+                <div class="form-group"><label>ECG en reposo</label>
+                    <select name="restecg" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="0" {% if restecg=='0' %}selected{% endif %}>0 - Normal</option>
+                        <option value="1" {% if restecg=='1' %}selected{% endif %}>1 - Anormalidad ST-T</option>
+                        <option value="2" {% if restecg=='2' %}selected{% endif %}>2 - Hipertrofia ventricular</option>
+                    </select></div>
+                <div class="form-group"><label>Frec. cardíaca</label><input type="number" name="thalach" placeholder="ej: 150" value="{{ thalach|default('') }}" step="1" required></div>
+                <div class="form-group"><label>Angina inducida por ejercicio</label>
+                    <select name="exang" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="0" {% if exang=='0' %}selected{% endif %}>0 - No</option>
+                        <option value="1" {% if exang=='1' %}selected{% endif %}>1 - Sí</option>
+                    </select></div>
+                <div class="form-group"><label>Depresión ST</label><input type="number" name="oldpeak" placeholder="ej: 1.5" value="{{ oldpeak|default('') }}" step="0.1" required></div>
+                <div class="form-group"><label>Pendiente segmento ST</label>
+                    <select name="slope" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="1" {% if slope=='1' %}selected{% endif %}>1 - Ascendente</option>
+                        <option value="2" {% if slope=='2' %}selected{% endif %}>2 - Plana</option>
+                        <option value="3" {% if slope=='3' %}selected{% endif %}>3 - Descendente</option>
+                    </select></div>
+                <div class="form-group"><label>Número de vasos principales</label>
+                    <select name="ca" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="0" {% if ca=='0' %}selected{% endif %}>0 - Sin vasos</option>
+                        <option value="1" {% if ca=='1' %}selected{% endif %}>1 - 1 vaso</option>
+                        <option value="2" {% if ca=='2' %}selected{% endif %}>2 - 2 vasos</option>
+                        <option value="3" {% if ca=='3' %}selected{% endif %}>3 - 3 vasos</option>
+                    </select></div>
+                <div class="form-group"><label>Talasemia</label>
+                    <select name="thal" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="3" {% if thal=='3' %}selected{% endif %}>3 - Normal</option>
+                        <option value="6" {% if thal=='6' %}selected{% endif %}>6 - Defecto fijo</option>
+                        <option value="7" {% if thal=='7' %}selected{% endif %}>7 - Defecto reversible</option>
+                    </select></div>
+            </div>
+            <div class="button-row">
+                <button type="submit" class="btn-custom">Predecir</button>
+                <a href="/?tab=individual" class="btn-clear">Limpiar</a>
+            </div>
+        </form>
+        {% if pred_individual == 0 or pred_individual == 1 %}
+        <div class="result-box {% if pred_individual == 1 %}positive{% else %}negative{% endif %}">
+            <div class="result-label">DIAGNOSTICO</div>
+            {% if pred_individual == 1 %}
+            <div class="result-value positive">ENFERMEDAD CARDIACA</div>
+            {% else %}
+            <div class="result-value negative">SIN ENFERMEDAD CARDIACA</div>
+            {% endif %}
+            {% if prob_individual %}
+            <div class="result-prob">Probabilidad: {{ prob_individual }}%</div>
+            {% endif %}
+            {% if modelo %}
+            <div class="result-model">Modelo: {% if modelo == 'logreg' %}Regresion Logistica{% else %}Red Neuronal (MLP){% endif %}</div>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% if error %}<div class="alert alert-danger"><span class="error-msg">{{ error }}</span></div>{% endif %}
+    </div>
+    <div class="card {% if tab == 'lotes' %}active{% endif %}">
+        <div class="card-header"><h3>Predicción por Lotes</h3></div>
+        <div class="hint-text">
+            <span class="format-alert">⚠️ FORMATO DEL ARCHIVO CSV</span>
+            <span class="format-label">Columnas requeridas:</span> age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal<br>
+            <span class="format-note">(Opcional: agregar columna 'target' con valores 0 o 1 para calcular métricas)</span>
+        </div>
+        <form action="/batch" method="post" enctype="multipart/form-data">
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label>Modelo</label>
+                    <select name="modelo_batch" class="form-select">
+                        <option value="logreg">Regresión Logística</option>
+                        <option value="mlp">Red Neuronal (MLP)</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label>Archivo CSV</label>
+                    <input type="file" name="file" accept=".csv" required>
+                </div>
+            </div>
+            <div class="button-row">
+                <button type="submit" class="btn-custom">Evaluar</button>
+                <a href="/?tab=lotes" class="btn-clear">Limpiar</a>
+            </div>
+        </form>
+        {% if info_msg %}<div class="alert alert-info">{{ info_msg|safe }}</div>{% endif %}
+       {% if matriz %}
+<div class="result-section">
+  <h5>Matriz de Confusión</h5>
+  <table style="border-collapse:collapse; margin: 0 auto; text-align:center; margin-top:10px;">
+    <tr>
+      <td style="padding:6px 14px; color:#8888a0; font-size:0.7rem;"></td>
+      <td style="padding:6px 14px; color:#8888a0; font-size:0.7rem;">Pred: Sano</td>
+      <td style="padding:6px 14px; color:#8888a0; font-size:0.7rem;">Pred: Enfermo</td>
+    </tr>
+    <tr>
+      <td style="padding:6px 14px; color:#8888a0; font-size:0.7rem;">Real: Sano</td>
+      <td style="padding:16px 28px; background:rgba(0,230,118,0.12); color:#00e676; font-size:1.3rem; font-weight:600; border-radius:8px;">{{ matriz[0][0] }}</td>
+      <td style="padding:16px 28px; background:rgba(255,82,82,0.12); color:#ff5252; font-size:1.3rem; font-weight:600; border-radius:8px;">{{ matriz[0][1] }}</td>
+    </tr>
+    <tr>
+      <td style="padding:6px 14px; color:#8888a0; font-size:0.7rem;">Real: Enfermo</td>
+      <td style="padding:16px 28px; background:rgba(255,82,82,0.12); color:#ff5252; font-size:1.3rem; font-weight:600; border-radius:8px;">{{ matriz[1][0] }}</td>
+      <td style="padding:16px 28px; background:rgba(0,230,118,0.12); color:#00e676; font-size:1.3rem; font-weight:600; border-radius:8px;">{{ matriz[1][1] }}</td>
+    </tr>
+  </table>
+</div>
+{% endif %}
+        {% if reporte %}
+        <div class="result-section">
+          <h5>Reporte de Clasificación</h5>
+          <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:0.8rem;">
+            <thead>
+              <tr>
+                <th style="padding:10px 14px;text-align:left;color:#8888a0;font-weight:600;border-bottom:1px solid #2a2a3a;text-transform:uppercase;letter-spacing:0.08em;">Clase</th>
+                <th style="padding:10px 14px;text-align:center;color:#8888a0;font-weight:600;border-bottom:1px solid #2a2a3a;text-transform:uppercase;letter-spacing:0.08em;">Precisión</th>
+                <th style="padding:10px 14px;text-align:center;color:#8888a0;font-weight:600;border-bottom:1px solid #2a2a3a;text-transform:uppercase;letter-spacing:0.08em;">Recall</th>
+                <th style="padding:10px 14px;text-align:center;color:#8888a0;font-weight:600;border-bottom:1px solid #2a2a3a;text-transform:uppercase;letter-spacing:0.08em;">F1-Score</th>
+                <th style="padding:10px 14px;text-align:center;color:#8888a0;font-weight:600;border-bottom:1px solid #2a2a3a;text-transform:uppercase;letter-spacing:0.08em;">Soporte</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% set rows = reporte.strip().split('\n') %}
+              {% for row in rows %}
+                {% set cols = row.split() %}
+                {% if cols|length == 5 and cols[0] not in ['accuracy','macro','weighted'] %}
+                  {% set label = 'Sano (0)' if cols[0] == '0' else ('Enfermo (1)' if cols[0] == '1' else cols[0]) %}
+                  <tr style="border-bottom:1px solid #1a1a24;">
+                    <td style="padding:10px 14px;color:#e8e8ec;font-weight:500;">{{ label }}</td>
+                    <td style="padding:10px 14px;text-align:center;color:#00e5ff;">{{ (cols[1]|float * 100)|round(1) }}%</td>
+                    <td style="padding:10px 14px;text-align:center;color:#00e5ff;">{{ (cols[2]|float * 100)|round(1) }}%</td>
+                    <td style="padding:10px 14px;text-align:center;">
+                      {% set f1 = cols[3]|float %}
+                      <span style="padding:3px 10px;border-radius:20px;font-weight:600;
+                        background:{% if f1 >= 0.8 %}rgba(0,230,118,0.15){% elif f1 >= 0.5 %}rgba(255,193,7,0.15){% else %}rgba(255,82,82,0.15){% endif %};
+                        color:{% if f1 >= 0.8 %}#00e676{% elif f1 >= 0.5 %}#ffc107{% else %}#ff5252{% endif %};">
+                        {{ (f1 * 100)|round(1) }}%
+                      </span>
+                    </td>
+                    <td style="padding:10px 14px;text-align:center;color:#8888a0;">{{ cols[4] }}</td>
+                  </tr>
+                {% elif cols|length == 4 and cols[0] == 'accuracy' %}
+                  <tr style="border-top:2px solid #2a2a3a;background:rgba(0,229,255,0.04);">
+                    <td style="padding:10px 14px;color:#00e5ff;font-weight:600;">Accuracy global</td>
+                    <td colspan="3" style="padding:10px 14px;text-align:center;color:#00e5ff;font-weight:700;font-size:1rem;">{{ (cols[1]|float * 100)|round(1) }}%</td>
+                    <td style="padding:10px 14px;text-align:center;color:#8888a0;">{{ cols[2] }}</td>
+                  </tr>
+                {% elif cols|length >= 5 and cols[0] in ['macro','weighted'] %}
+                  <tr style="border-bottom:1px solid #1a1a24;">
+                    <td style="padding:10px 14px;color:#8888a0;font-style:italic;">{{ cols[0]|capitalize }} avg</td>
+                    <td style="padding:10px 14px;text-align:center;color:#8888a0;">{{ (cols[2]|float * 100)|round(1) }}%</td>
+                    <td style="padding:10px 14px;text-align:center;color:#8888a0;">{{ (cols[3]|float * 100)|round(1) }}%</td>
+                    <td style="padding:10px 14px;text-align:center;color:#8888a0;">{{ (cols[4]|float * 100)|round(1) }}%</td>
+                    <td style="padding:10px 14px;text-align:center;color:#8888a0;">{{ cols[5] if cols|length > 5 else '' }}</td>
+                  </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+        {% if error %}<div class="alert alert-danger"><span class="error-msg">{{ error|safe }}</span></div>{% endif %}
+    </div>
+</div>
+</body>
+</html>
