@@ -2,11 +2,11 @@
 
 Sistema de Machine Learning para predecir enfermedad cardíaca usando Regresión Logística y Red Neuronal (MLP).
 
-## 📊 Descripción
+## Descripción
 
 Este proyecto desarrolla un sistema de diagnóstico asistido por computadora que predice si un paciente tiene enfermedad cardíaca basándose en 13 características clínicas.
 
-## 🛠️ Tecnologías
+## Tecnologías
 
 - **Python 3.11** - Lenguaje de programación
 - **Scikit-learn** - Machine Learning (LogisticRegression, MLPClassifier)
@@ -14,7 +14,7 @@ Este proyecto desarrolla un sistema de diagnóstico asistido por computadora que
 - **Flask** - API web
 - **HTML/CSS/JS** - Interfaz de usuario
 
-## 📁 Estructura del Proyecto
+## Estructura del Proyecto
 
 ```
 proyecto_final_ia/
@@ -32,14 +32,14 @@ proyecto_final_ia/
 └── README.md             # Este archivo
 ```
 
-## 📈 Resultados del Modelo
+## Resultados del Modelo
 
 | Modelo | Accuracy |
 |--------|----------|
 | Regresión Logística | **85.19%** |
 | Red Neuronal (MLP) | **85.19%** |
 
-## 🚀 Cómo Ejecutar Localmente
+## Cómo Ejecutar Localmente
 
 1. **Clonar el repositorio** (si lo tienes en GitHub):
 ```bash
@@ -62,7 +62,7 @@ python app.py
 http://localhost:5000
 ```
 
-## 🌐 Despliegue en Render
+## Despliegue en Render
 
 ### Prerrequisitos
 - Cuenta en [Render.com](https://render.com)
@@ -89,7 +89,7 @@ git push origin main
 3. **Esperar a que cargue** (2-3 minutos)
 4. ¡Listo! Tu aplicación estará disponible en una URL como `https://tu-proyecto.onrender.com`
 
-## 💻 Uso de la Aplicación
+## Uso de la Aplicación
 
 ### Predicción Individual
 1. Selecciona el modelo (Regresión Logística o Red Neuronal)
@@ -104,7 +104,7 @@ git push origin main
 2. Sube el archivo CSV
 3. Verás la matriz de confusión y métricas de evaluación
 
-## 📝 Variables del Dataset
+## Variables del Dataset
 
 | Variable | Descripción | Valores |
 |----------|------------|---------|
@@ -122,10 +122,7 @@ git push origin main
 | ca | Número de vasos principales | 0-3 |
 | thal | Talasemia | 3, 6, 7 |
 
-## 📄 Licencia
+## Licencia
 
 Este proyecto es para fines educativos.
 
-## 👤 Autor
-
-[Tu Nombre]
